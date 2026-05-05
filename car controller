@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Microbit Car Control</title>
+</head>
+<body>
+
+<h2>🚗 التحكم في السيارة</h2>
+
+<button onclick="connect()">🔗 Connect</button>
+<br><br>
+
+<button onclick="send('F')">⬆️</button><br>
+<button onclick="send('L')">⬅️</button>
+<button onclick="send('S')">⛔</button>
+<button onclick="send('R')">➡️</button><br>
+<button onclick="send('B')">⬇️</button>
+
+<script>
+let uartCharacteristic;
+
+async function connect() {
+  const device = await navigator.bluetooth.requestDevice({
+    filters: [{ namePrefix: "BBC micro:bit" }],
+    optionalServices: ['6e400001-b5a3-f393-e0a9-e50e24dcca9e']
+  });
+
+  const server = await device.gatt.connect();
+
+  const service = await server.getPrimaryService('6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+
+  uartCharacteristic = await service.getCharacteristic('6e400002-b5a3-f393-e0a9-e50e24dcca9e');
+
+  alert("Connected!");
+}
+
+async function send(cmd) {
+  if (!uartCharacteristic) return alert("Not connected");
+
+  const encoder = new TextEncoder();
+  await uartCharacteristic.writeValue(encoder.encode(cmd + "\n"));
+}
+</script>
+
+</body>
+</html>
